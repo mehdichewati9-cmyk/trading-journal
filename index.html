@@ -3,815 +3,283 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZTC-Style Pro Trading Journal</title>
+  <title>ALPHA JOURNAL — Pro Trading Tracker</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg: #080c14;
-      --sidebar: #0d131f;
-      --card: #111827;
-      --card-hover: #162033;
-      --border: #1f2937;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --win: #10b981;
-      --win-soft: rgba(16, 185, 129, 0.15);
-      --loss: #ef4444;
-      --loss-soft: rgba(239, 68, 68, 0.15);
-      --be: #f59e0b;
-      --be-soft: rgba(245, 158, 11, 0.15);
+      --bg: #080c14; --sidebar: #0d131f; --card: #111827; --hover: #162033;
+      --border: #1f2937; --text: #f3f4f6; --muted: #9ca3af;
+      --accent: #3b82f6; --win: #10b981; --loss: #ef4444; --be: #f59e0b;
     }
-
-    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      min-height: 100vh;
-    }
-
-    /* Sidebar */
-    .sidebar {
-      width: 245px;
-      background: var(--sidebar);
-      border-right: 1px solid var(--border);
-      padding: 20px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 10px 20px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-    .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #3b82f6, #10b981);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      color: #fff;
-    }
-    .brand h1 { font-size: 1rem; margin: 0; letter-spacing: 0.4px; }
-    .brand span { font-size: 0.72rem; color: var(--muted); display: block; }
-
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    .sidebar { width: 235px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 18px 12px; display: flex; flex-direction: column; justify-content: space-between; position: sticky; top: 0; height: 100vh; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .logo { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, #3b82f6, #10b981); display: grid; place-items: center; font-weight: 800; }
     .nav { display: flex; flex-direction: column; gap: 6px; }
-    .nav button {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 10px 12px;
-      border-radius: 9px;
-      text-align: left;
-      font-size: 0.9rem;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: 0.15s;
-    }
+    .nav button { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 10px 12px; border-radius: 8px; text-align: left; font-size: 0.9rem; cursor: pointer; }
     .nav button:hover { background: var(--card); color: var(--text); }
-    .nav button.active {
-      background: var(--accent-soft);
-      color: #60a5fa;
-      border-color: rgba(59, 130, 246, 0.3);
-      font-weight: 600;
-    }
-
-    .sidebar-footer {
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .btn-ghost {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
+    .nav button.active { background: rgba(59,130,246,0.15); color: #60a5fa; border-color: rgba(59,130,246,0.35); font-weight: 600; }
+    .btn-ghost { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 11px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; }
     .btn-ghost:hover { border-color: var(--accent); }
-
-    /* Main Content */
-    .main { flex: 1; padding: 24px 28px; max-width: 1350px; margin: 0 auto; }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 22px;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .topbar h2 { margin: 0; font-size: 1.35rem; }
-    .topbar p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 9px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
-    }
-    .btn-primary:hover { opacity: 0.92; }
-
-    /* KPI Cards */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-    .kpi {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .kpi .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
-    .kpi .val { font-size: 1.5rem; font-weight: 700; margin-top: 6px; }
-    .kpi .sub { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
-
-    /* Grid Panels */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 18px;
-      margin-bottom: 22px;
-    }
-    @media (max-width: 960px) {
+    .btn-primary { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .main { flex: 1; padding: 22px 24px; max-width: 1300px; margin: 0 auto; width: 100%; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi, .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .panel { margin-bottom: 18px; }
+    .kpi .label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+    .kpi .val { font-size: 1.45rem; font-weight: 700; margin-top: 5px; }
+    .kpi .sub { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+    .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 18px; }
+    @media (max-width: 900px) {
       body { flex-direction: column; }
       .sidebar { width: 100%; height: auto; position: static; }
+      .nav { flex-direction: row; flex-wrap: wrap; }
       .grid-2 { grid-template-columns: 1fr; }
     }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 20px;
-    }
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .panel-header h3 { margin: 0; font-size: 1rem; }
-
-    /* Calendar Heatmap */
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .cal-day-name { text-align: center; font-size: 0.72rem; color: var(--muted); padding-bottom: 4px; }
-    .cal-cell {
-      background: #0b111e;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      min-height: 58px;
-      padding: 6px;
-      font-size: 0.75rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .cal-cell.win { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); }
-    .cal-cell.loss { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); }
-    .cal-cell .d-num { color: var(--muted); font-size: 0.7rem; }
-    .cal-cell .d-pnl { font-weight: 700; font-size: 0.78rem; }
-
-    /* Table & Filters */
-    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-    input, select, textarea {
-      background: #0b111e;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-    }
-    input:focus, select:focus, textarea:focus { outline: 1px solid var(--accent); }
-
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-day { text-align: center; font-size: 0.7rem; color: var(--muted); }
+    .cal-cell { background: #0b111e; border: 1px solid var(--border); border-radius: 7px; min-height: 52px; padding: 5px; font-size: 0.72rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .cal-cell.win { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.45); }
+    .cal-cell.loss { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); }
+    input, select, textarea { background: #0b111e; border: 1px solid var(--border); color: var(--text); padding: 9px 11px; border-radius: 8px; font-size: 0.85rem; width: 100%; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
-    tbody tr:hover { background: var(--card-hover); cursor: pointer; }
-
-    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
-    .b-win { background: var(--win-soft); color: var(--win); }
-    .b-loss { background: var(--loss-soft); color: var(--loss); }
-    .b-be { background: var(--be-soft); color: var(--be); }
-    .b-tag { background: var(--accent-soft); color: #60a5fa; }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      width: 100%;
-      max-width: 680px;
-      max-height: 92vh;
-      overflow-y: auto;
-      padding: 22px;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-    }
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 0.78rem; color: var(--muted); }
-    .preview-img {
-      width: 100%;
-      max-height: 220px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      margin-top: 8px;
-      display: none;
-    }
-
-    /* Sections */
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+    tbody tr:hover { background: var(--hover); cursor: pointer; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
+    .b-win { background: rgba(16,185,129,0.15); color: var(--win); }
+    .b-loss { background: rgba(239,68,68,0.15); color: var(--loss); }
+    .b-be { background: rgba(245,158,11,0.15); color: var(--be); }
+    .b-tag { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 99; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; padding: 20px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .field label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
     .view { display: none; }
     .view.active { display: block; }
-
-    /* Rules / Playbook */
-    .rule-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px;
-      background: #0b111e;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      margin-bottom: 8px;
-    }
-    .progress-bar {
-      height: 8px;
-      background: #0b111e;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 8px;
-    }
-    .progress-fill { height: 100%; background: var(--win); transition: width 0.3s; }
+    .rule-item { display: flex; align-items: center; justify-content: space-between; padding: 11px; background: #0b111e; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; gap: 10px; }
   </style>
 </head>
 <body>
-
-  <!-- Sidebar -->
   <aside class="sidebar">
     <div>
       <div class="brand">
-        <div class="brand-logo">Z</div>
-        <div>
-          <h1>ALPHA JOURNAL</h1>
-          <span>SMC & Futures Tracker</span>
-        </div>
+        <div class="logo">Z</div>
+        <div><strong>ALPHA JOURNAL</strong><div style="font-size:0.72rem;color:var(--muted)">SMC & Futures Tracker</div></div>
       </div>
       <nav class="nav">
-        <button class="active" onclick="switchView('overview', this)">📊 Overview</button>
-        <button onclick="switchView('journal', this)">📓 Journal Log</button>
-        <button onclick="switchView('analytics', this)">📈 Analytics</button>
-        <button onclick="switchView('playbook', this)">🎯 Playbook</button>
-        <button onclick="switchView('warroom', this)">🛡️ War Room & Rules</button>
+        <button class="active" data-view="overview">📊 Overview</button>
+        <button data-view="journal">📓 Journal Log</button>
+        <button data-view="analytics">📈 Analytics</button>
+        <button data-view="playbook">🎯 Playbook</button>
+        <button data-view="warroom">🛡️ War Room</button>
       </nav>
     </div>
-
-    <div class="sidebar-footer">
-      <button class="btn-ghost" onclick="exportData()">⬇️ Export Backup (JSON)</button>
-      <label class="btn-ghost" style="text-align:center; cursor:pointer;">
-        ⬆️ Import Backup
-        <input type="file" accept=".json" onchange="importData(event)" style="display:none;" />
-      </label>
+    <div style="display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--border)">
+      <button class="btn-ghost" id="exportBtn">⬇️ Export Backup (JSON)</button>
+      <label class="btn-ghost" style="text-align:center;cursor:pointer">⬆️ Import Backup<input type="file" id="importInput" accept=".json" style="display:none" /></label>
     </div>
   </aside>
 
-  <!-- Main Content -->
   <main class="main">
     <div class="topbar">
-      <div>
-        <h2 id="pageTitle">Overview Dashboard</h2>
-        <p>Track R:R execution, rule discipline, and setup edge</p>
-      </div>
-      <button class="btn-primary" onclick="openTradeModal()">+ Log Trade</button>
+      <div><h2 id="pageTitle" style="margin:0">Overview Dashboard</h2><div style="color:var(--muted);font-size:0.84rem">Track R:R execution, rule discipline, and setup edge</div></div>
+      <button class="btn-primary" id="openModalBtn">+ Log Trade</button>
     </div>
 
-    <!-- OVERVIEW VIEW -->
     <section id="view-overview" class="view active">
       <div class="kpi-grid">
-        <div class="kpi">
-          <div class="label">Net P&L ($)</div>
-          <div class="val" id="kpiPnl">$0.00</div>
-          <div class="sub" id="kpiTradesCount">0 total trades</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Net R Multiple</div>
-          <div class="val" id="kpiNetR">0.00R</div>
-          <div class="sub" id="kpiAvgR">Avg: 0.00R / trade</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Win Rate</div>
-          <div class="val" id="kpiWinRate">0%</div>
-          <div class="sub" id="kpiWlRatio">0W / 0L / 0BE</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Profit Factor</div>
-          <div class="val" id="kpiPf">0.00</div>
-          <div class="sub">Gross Win / Gross Loss</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Discipline Score</div>
-          <div class="val" id="kpiDiscipline">0%</div>
-          <div class="sub" id="kpiPoints">0 Journal XP</div>
-        </div>
+        <div class="kpi"><div class="label">Net P&L ($)</div><div class="val" id="kpiPnl">$0.00</div><div class="sub" id="kpiCount">0 trades</div></div>
+        <div class="kpi"><div class="label">Net R Multiple</div><div class="val" id="kpiNetR">0.00R</div><div class="sub" id="kpiAvgR">Avg: 0.00R</div></div>
+        <div class="kpi"><div class="label">Win Rate</div><div class="val" id="kpiWinRate">0%</div><div class="sub" id="kpiWl">0W / 0L / 0BE</div></div>
+        <div class="kpi"><div class="label">Profit Factor</div><div class="val" id="kpiPf">0.00</div><div class="sub">Gross Win / Loss</div></div>
+        <div class="kpi"><div class="label">Discipline Score</div><div class="val" id="kpiDisc">0%</div><div class="sub" id="kpiXp">0 XP</div></div>
       </div>
-
       <div class="grid-2">
-        <div class="panel">
-          <div class="panel-header">
-            <h3>Equity & Cumulative R Curve</h3>
-          </div>
-          <canvas id="equityChart" height="130"></canvas>
-        </div>
-
-        <div class="panel">
-          <div class="panel-header">
-            <h3 id="calTitle">Monthly P&L Calendar</h3>
-          </div>
-          <div class="cal-grid" id="calendarGrid"></div>
-        </div>
+        <div class="panel"><div class="panel-header"><strong>Equity & Cumulative R Curve</strong></div><canvas id="equityChart" height="130"></canvas></div>
+        <div class="panel"><div class="panel-header"><strong id="calTitle">Monthly P&L</strong></div><div class="cal-grid" id="calGrid"></div></div>
       </div>
-
       <div class="panel">
-        <div class="panel-header">
-          <h3>Recent Trades</h3>
-          <button class="btn-ghost" onclick="switchView('journal', document.querySelectorAll('.nav button')[1])">View All →</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Symbol</th>
-                <th>Session</th>
-                <th>Side</th>
-                <th>Setup</th>
-                <th>Planned R:R</th>
-                <th>Result (R)</th>
-                <th>P&L ($)</th>
-                <th>Plan</th>
-              </tr>
-            </thead>
-            <tbody id="recentTradesBody"></tbody>
-          </table>
-        </div>
+        <div class="panel-header"><strong>Recent Trades</strong></div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Symbol</th><th>Session</th><th>Side</th><th>Setup</th><th>Planned</th><th>Result</th><th>P&L</th><th>Plan</th></tr></thead><tbody id="recentBody"></tbody></table></div>
       </div>
     </section>
 
-    <!-- JOURNAL VIEW -->
     <section id="view-journal" class="view">
       <div class="panel">
-        <div class="filters">
-          <input type="text" id="filterSymbol" placeholder="Search symbol (XAUUSD, NAS100)..." oninput="renderAll()" />
-          <select id="filterOutcome" onchange="renderAll()">
-            <option value="all">All Outcomes</option>
-            <option value="win">Wins Only (+R)</option>
-            <option value="loss">Losses Only (-R)</option>
-            <option value="be">Breakeven (0R)</option>
-          </select>
-          <select id="filterPlan" onchange="renderAll()">
-            <option value="all">All Discipline</option>
-            <option value="yes">Plan Followed ✅</option>
-            <option value="no">Rule Broken ❌</option>
-          </select>
+        <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+          <input type="text" id="filterSym" placeholder="Search symbol (XAUUSD, NAS100)..." style="max-width:240px" />
+          <select id="filterOut" style="max-width:180px"><option value="all">All Outcomes</option><option value="win">Wins (+R)</option><option value="loss">Losses (-R)</option><option value="be">Breakeven</option></select>
         </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Symbol</th>
-                <th>Session</th>
-                <th>Side</th>
-                <th>Entry / SL / TP</th>
-                <th>Planned R:R</th>
-                <th>Actual R</th>
-                <th>P&L ($)</th>
-                <th>Setup</th>
-                <th>Plan</th>
-                <th>Chart</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="fullTradesBody"></tbody>
-          </table>
-        </div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Symbol</th><th>Session</th><th>Side</th><th>Entry/SL/TP</th><th>Planned</th><th>Actual R</th><th>P&L</th><th>Setup</th><th>Plan</th><th>Del</th></tr></thead><tbody id="fullBody"></tbody></table></div>
       </div>
     </section>
 
-    <!-- ANALYTICS VIEW -->
     <section id="view-analytics" class="view">
       <div class="grid-2">
-        <div class="panel">
-          <div class="panel-header"><h3>Performance by Setup (Net R)</h3></div>
-          <div id="setupStatsList"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-header"><h3>Performance by Session</h3></div>
-          <div id="sessionStatsList"></div>
-        </div>
+        <div class="panel"><div class="panel-header"><strong>Performance by Setup (Net R)</strong></div><div id="setupStats"></div></div>
+        <div class="panel"><div class="panel-header"><strong>Performance by Session</strong></div><div id="sessionStats"></div></div>
       </div>
     </section>
 
-    <!-- PLAYBOOK VIEW -->
     <section id="view-playbook" class="view">
       <div class="panel">
-        <div class="panel-header"><h3>My Trading Setups (Playbook)</h3></div>
-        <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
-          <input type="text" id="newSetupName" placeholder="Setup name (e.g. London Sweep + MSS + FVG)" style="flex:1; min-width:220px;" />
-          <input type="text" id="newSetupRule" placeholder="Key entry confirmation..." style="flex:1; min-width:220px;" />
-          <button class="btn-primary" onclick="addPlaybook()">Add Setup</button>
+        <div class="panel-header"><strong>My Trading Setups</strong></div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+          <input type="text" id="newSetupName" placeholder="Setup name (e.g. Sweep + MSS + FVG)" style="flex:1;min-width:180px" />
+          <input type="text" id="newSetupRule" placeholder="Entry rule..." style="flex:1;min-width:180px" />
+          <button class="btn-primary" id="addSetupBtn">Add Setup</button>
         </div>
         <div id="playbookList"></div>
       </div>
     </section>
 
-    <!-- WAR ROOM VIEW -->
     <section id="view-warroom" class="view">
-      <div class="grid-2">
-        <div class="panel">
-          <div class="panel-header">
-            <h3>Daily Discipline Checklist</h3>
-            <span class="badge b-tag" id="warRoomXp">0 XP</span>
-          </div>
-          <div id="rulesChecklist"></div>
-          <div style="display:flex; gap:8px; margin-top:12px;">
-            <input type="text" id="newRuleInput" placeholder="Add new trading rule..." style="flex:1;" />
-            <button class="btn-ghost" onclick="addRule()">+ Add Rule</button>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-header"><h3>ZTC-Style Journal Scoring</h3></div>
-          <p style="color:var(--muted); font-size:0.88rem; line-height:1.6;">
-            • <strong>+10 XP</strong> for every logged trade<br/>
-            • <strong>+15 XP</strong> bonus for following 100% of your trading plan<br/>
-            • <strong>+10 XP</strong> bonus for attaching a TradingView chart screenshot<br/>
-            • <strong>-20 XP</strong> penalty for breaking rules (FOMO / over-risking)
-          </p>
-          <div style="margin-top:16px;">
-            <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
-              <span>Plan Adherence Rate</span>
-              <strong id="adherenceLabel">0%</strong>
-            </div>
-            <div class="progress-bar">
-              <div class="progress-fill" id="adherenceBar" style="width:0%;"></div>
-            </div>
-          </div>
+      <div class="panel">
+        <div class="panel-header"><strong>Daily Discipline Checklist</strong><span class="badge b-tag" id="warXp">0 XP</span></div>
+        <div id="rulesList"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <input type="text" id="newRuleInput" placeholder="Add new rule..." />
+          <button class="btn-ghost" id="addRuleBtn">+ Add</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ADD / EDIT TRADE MODAL -->
-  <div class="modal-backdrop" id="tradeModal">
+  <div class="modal-bg" id="tradeModal">
     <div class="modal">
-      <div class="panel-header">
-        <h3>Log New Trade</h3>
-        <button class="btn-ghost" onclick="closeTradeModal()">✕</button>
-      </div>
-      <form id="tradeForm" onsubmit="saveTrade(event)">
+      <div class="panel-header"><strong>Log New Trade</strong><button class="btn-ghost" id="closeModalBtn">✕</button></div>
+      <form id="tradeForm">
         <div class="form-grid">
-          <div class="field">
-            <label>Date</label>
-            <input type="date" id="fDate" required />
-          </div>
-          <div class="field">
-            <label>Symbol</label>
-            <input type="text" id="fSymbol" value="XAUUSD" required />
-          </div>
-          <div class="field">
-            <label>Session</label>
-            <select id="fSession">
-              <option value="London">London</option>
-              <option value="New York" selected>New York</option>
-              <option value="Asian">Asian</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Direction</label>
-            <select id="fSide" onchange="calcPlannedRR()">
-              <option value="Long">Long (Buy)</option>
-              <option value="Short">Short (Sell)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Entry Price</label>
-            <input type="number" step="any" id="fEntry" placeholder="2650.50" oninput="calcPlannedRR()" />
-          </div>
-          <div class="field">
-            <label>Stop Loss (SL)</label>
-            <input type="number" step="any" id="fSl" placeholder="2645.00" oninput="calcPlannedRR()" />
-          </div>
-          <div class="field">
-            <label>Take Profit (TP)</label>
-            <input type="number" step="any" id="fTp" placeholder="2667.00" oninput="calcPlannedRR()" />
-          </div>
-          <div class="field">
-            <label>Planned R:R (Auto)</label>
-            <input type="text" id="fPlannedRR" readonly value="—" />
-          </div>
-          <div class="field">
-            <label>Risk ($)</label>
-            <input type="number" step="any" id="fRisk" value="100" required />
-          </div>
-          <div class="field">
-            <label>Actual Result (R)</label>
-            <input type="number" step="any" id="fActualR" placeholder="2.5 or -1" required />
-          </div>
-          <div class="field">
-            <label>Playbook Setup</label>
-            <select id="fSetup"></select>
-          </div>
-          <div class="field">
-            <label>Followed Plan?</label>
-            <select id="fPlan">
-              <option value="yes">Yes — Disciplined ✅</option>
-              <option value="no">No — Broke Rules ❌</option>
-            </select>
-          </div>
+          <div class="field"><label>Date</label><input type="date" id="fDate" required /></div>
+          <div class="field"><label>Symbol</label><input type="text" id="fSymbol" value="XAUUSD" required /></div>
+          <div class="field"><label>Session</label><select id="fSession"><option>London</option><option selected>New York</option><option>Asian</option></select></div>
+          <div class="field"><label>Direction</label><select id="fSide"><option value="Long">Long (Buy)</option><option value="Short">Short (Sell)</option></select></div>
+          <div class="field"><label>Entry</label><input type="number" step="any" id="fEntry" placeholder="2650.00" /></div>
+          <div class="field"><label>Stop Loss</label><input type="number" step="any" id="fSl" placeholder="2645.00" /></div>
+          <div class="field"><label>Take Profit</label><input type="number" step="any" id="fTp" placeholder="2665.00" /></div>
+          <div class="field"><label>Planned R:R</label><input type="text" id="fPlanned" readonly value="—" /></div>
+          <div class="field"><label>Risk ($)</label><input type="number" step="any" id="fRisk" value="100" required /></div>
+          <div class="field"><label>Actual Result (R)</label><input type="number" step="any" id="fActualR" placeholder="2.5 or -1" required /></div>
+          <div class="field"><label>Setup</label><select id="fSetup"></select></div>
+          <div class="field"><label>Followed Plan?</label><select id="fPlan"><option value="yes">Yes ✅</option><option value="no">No ❌</option></select></div>
         </div>
-
-        <div class="field" style="margin-top:12px;">
-          <label>TradingView Chart Screenshot URL</label>
-          <input type="url" id="fChart" placeholder="https://www.tradingview.com/x/..." oninput="previewChartUrl()" />
-          <img id="chartPreview" class="preview-img" alt="Chart preview" />
-        </div>
-
-        <div class="field" style="margin-top:12px;">
-          <label>Execution & Psychology Notes</label>
-          <textarea id="fNotes" rows="2" placeholder="Waited for liquidity sweep + MSS after 12:00 PM..."></textarea>
-        </div>
-
-        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
-          <button type="button" class="btn-ghost" onclick="closeTradeModal()">Cancel</button>
+        <div class="field" style="margin-top:10px"><label>TradingView Chart URL</label><input type="url" id="fChart" placeholder="https://www.tradingview.com/x/..." /></div>
+        <div class="field" style="margin-top:10px"><label>Notes</label><textarea id="fNotes" rows="2" placeholder="Execution notes..."></textarea></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+          <button type="button" class="btn-ghost" id="cancelModalBtn">Cancel</button>
           <button type="submit" class="btn-primary">Save Trade</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- VIEW TRADE DETAILS MODAL -->
-  <div class="modal-backdrop" id="detailModal">
-    <div class="modal" id="detailContent"></div>
-  </div>
+  <div class="modal-bg" id="detailModal"><div class="modal" id="detailBox"></div></div>
 
   <script>
-    const STORAGE_KEY = "ztc_style_journal_v1";
-
-    const defaultData = {
+    const KEY = "alpha_journal_v2";
+    const initData = {
       trades: [
-        {
-          id: 1,
-          date: new Date().toISOString().slice(0, 10),
-          symbol: "XAUUSD",
-          session: "New York",
-          side: "Long",
-          entry: 2642.0,
-          sl: 2637.0,
-          tp: 2657.0,
-          plannedRR: "3.00R",
-          risk: 100,
-          actualR: 2.5,
-          pnl: 250,
-          setup: "Liquidity Sweep + MSS + FVG",
-          plan: "yes",
-          chart: "",
-          notes: "Clean NY session sweep of London lows, moved SL to BE at 1:1 R."
-        },
-        {
-          id: 2,
-          date: new Date(Date.now() - 86400000).toISOString().slice(0, 10),
-          symbol: "NAS100",
-          session: "New York",
-          side: "Short",
-          entry: 21150,
-          sl: 21190,
-          tp: 21030,
-          plannedRR: "3.00R",
-          risk: 100,
-          actualR: -1,
-          pnl: -100,
-          setup: "HTF OB Rejection",
-          plan: "yes",
-          chart: "",
-          notes: "Valid setup, stopped out cleanly at -1R. No revenge trading."
-        }
+        { id: 1, date: new Date().toISOString().slice(0,10), symbol: "XAUUSD", session: "New York", side: "Long", entry: 2642, sl: 2637, tp: 2657, planned: "3.00R", risk: 100, actualR: 2.5, pnl: 250, setup: "Liquidity Sweep + MSS + FVG", plan: "yes", chart: "", notes: "Clean NY sweep, moved SL to BE at 1:1 R." },
+        { id: 2, date: new Date(Date.now()-86400000).toISOString().slice(0,10), symbol: "NAS100", session: "New York", side: "Short", entry: 21150, sl: 21190, tp: 21030, planned: "3.00R", risk: 100, actualR: -1, pnl: -100, setup: "HTF OB Rejection", plan: "yes", chart: "", notes: "Stopped out cleanly at -1R." }
       ],
       playbook: [
-        { name: "Liquidity Sweep + MSS + FVG", rule: "Wait for session high/low sweep, market structure shift, enter on FVG" },
-        { name: "HTF OB Rejection", rule: "1H/15m Order Block tap during killzone with LTF confirmation" }
+        { name: "Liquidity Sweep + MSS + FVG", rule: "Sweep session high/low + structure shift + FVG entry" },
+        { name: "HTF OB Rejection", rule: "1H/15m Order Block tap during killzone" }
       ],
       rules: [
         { text: "Trade Gold only after 12:00 PM", checked: true },
         { text: "Max daily risk capped at 2%", checked: true },
-        { text: "Move Stop Loss to Breakeven at 1:1 R:R", checked: true },
-        { text: "No entries right before high-impact news", checked: true }
+        { text: "Move SL to Breakeven at 1:1 R:R", checked: true },
+        { text: "No entries before high-impact news", checked: true }
       ]
     };
+    let state = JSON.parse(localStorage.getItem(KEY) || "null") || initData;
+    let chartObj = null;
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultData;
-    let equityChartInstance = null;
+    function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); render(); }
 
-    function persist() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-    }
-
-    function switchView(name, btn) {
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById("view-" + name).classList.add("active");
-      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-
-      const titles = {
-        overview: "Overview Dashboard",
-        journal: "Journal Trade Log",
-        analytics: "Performance Analytics",
-        playbook: "Strategy Playbook",
-        warroom: "War Room & Discipline"
-      };
-      document.getElementById("pageTitle").textContent = titles[name];
-    }
-
-    function openTradeModal() {
-      document.getElementById("fDate").valueAsDate = new Date();
-      const setupSel = document.getElementById("fSetup");
-      setupSel.innerHTML = state.playbook.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
-      document.getElementById("tradeModal").classList.add("open");
-    }
-
-    function closeTradeModal() {
-      document.getElementById("tradeModal").classList.remove("open");
-    }
-
-    function calcPlannedRR() {
-      const side = document.getElementById("fSide").value;
-      const entry = parseFloat(document.getElementById("fEntry").value);
-      const sl = parseFloat(document.getElementById("fSl").value);
-      const tp = parseFloat(document.getElementById("fTp").value);
-
-      if (!entry || !sl || !tp) {
-        document.getElementById("fPlannedRR").value = "—";
-        return;
-      }
-      const riskDist = side === "Long" ? entry - sl : sl - entry;
-      const rewardDist = side === "Long" ? tp - entry : entry - tp;
-      if (riskDist <= 0 || rewardDist <= 0) {
-        document.getElementById("fPlannedRR").value = "Invalid SL/TP";
-        return;
-      }
-      document.getElementById("fPlannedRR").value = (rewardDist / riskDist).toFixed(2) + "R";
-    }
-
-    function previewChartUrl() {
-      const url = document.getElementById("fChart").value.trim();
-      const img = document.getElementById("chartPreview");
-      if (url && (url.endsWith(".png") || url.endsWith(".jpg") || url.endsWith(".jpeg") || url.endsWith(".webp"))) {
-        img.src = url;
-        img.style.display = "block";
-      } else {
-        img.style.display = "none";
-      }
-    }
-
-    function saveTrade(e) {
-      e.preventDefault();
-      const risk = parseFloat(document.getElementById("fRisk").value);
-      const actualR = parseFloat(document.getElementById("fActualR").value);
-      const pnl = +(risk * actualR).toFixed(2);
-
-      state.trades.unshift({
-        id: Date.now(),
-        date: document.getElementById("fDate").value,
-        symbol: document.getElementById("fSymbol").value.toUpperCase().trim(),
-        session: document.getElementById("fSession").value,
-        side: document.getElementById("fSide").value,
-        entry: parseFloat(document.getElementById("fEntry").value) || 0,
-        sl: parseFloat(document.getElementById("fSl").value) || 0,
-        tp: parseFloat(document.getElementById("fTp").value) || 0,
-        plannedRR: document.getElementById("fPlannedRR").value,
-        risk,
-        actualR,
-        pnl,
-        setup: document.getElementById("fSetup").value || "General",
-        plan: document.getElementById("fPlan").value,
-        chart: document.getElementById("fChart").value.trim(),
-        notes: document.getElementById("fNotes").value.trim()
+    document.querySelectorAll(".nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        document.getElementById("view-" + btn.dataset.view).classList.add("active");
+        document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("pageTitle").textContent = btn.textContent.trim();
       });
+    });
 
-      document.getElementById("tradeForm").reset();
-      document.getElementById("chartPreview").style.display = "none";
-      closeTradeModal();
-      persist();
-    }
+    document.getElementById("openModalBtn").onclick = () => {
+      document.getElementById("fDate").valueAsDate = new Date();
+      document.getElementById("fSetup").innerHTML = state.playbook.map(s => `<option>${s.name}</option>`).join("");
+      document.getElementById("tradeModal").classList.add("open");
+    };
+    document.getElementById("closeModalBtn").onclick = document.getElementById("cancelModalBtn").onclick = () => {
+      document.getElementById("tradeModal").classList.remove("open");
+    };
 
-    function deleteTrade(id, e) {
-      e.stopPropagation();
-      state.trades = state.trades.filter(t => t.id !== id);
-      persist();
-    }
+    ["fSide","fEntry","fSl","fTp"].forEach(id => document.getElementById(id).addEventListener("input", () => {
+      const side = document.getElementById("fSide").value;
+      const e = +document.getElementById("fEntry").value, sl = +document.getElementById("fSl").value, tp = +document.getElementById("fTp").value;
+      if (!e || !sl || !tp) { document.getElementById("fPlanned").value = "—"; return; }
+      const r = side === "Long" ? e - sl : sl - e, rw = side === "Long" ? tp - e : e - tp;
+      document.getElementById("fPlanned").value = (r > 0 && rw > 0) ? (rw / r).toFixed(2) + "R" : "Invalid";
+    }));
 
-    function showTradeDetails(id) {
+    document.getElementById("tradeForm").onsubmit = e => {
+      e.preventDefault();
+      const risk = +document.getElementById("fRisk").value, actualR = +document.getElementById("fActualR").value;
+      state.trades.unshift({
+        id: Date.now(), date: document.getElementById("fDate").value,
+        symbol: document.getElementById("fSymbol").value.toUpperCase(),
+        session: document.getElementById("fSession").value, side: document.getElementById("fSide").value,
+        entry: +document.getElementById("fEntry").value || 0, sl: +document.getElementById("fSl").value || 0, tp: +document.getElementById("fTp").value || 0,
+        planned: document.getElementById("fPlanned").value, risk, actualR, pnl: +(risk * actualR).toFixed(2),
+        setup: document.getElementById("fSetup").value || "General", plan: document.getElementById("fPlan").value,
+        chart: document.getElementById("fChart").value.trim(), notes: document.getElementById("fNotes").value.trim()
+      });
+      e.target.reset();
+      document.getElementById("tradeModal").classList.remove("open");
+      saveState();
+    };
+
+    document.getElementById("addSetupBtn").onclick = () => {
+      const name = document.getElementById("newSetupName").value.trim();
+      if (!name) return;
+      state.playbook.push({ name, rule: document.getElementById("newSetupRule").value.trim() || "SMC confirmation" });
+      document.getElementById("newSetupName").value = ""; document.getElementById("newSetupRule").value = "";
+      saveState();
+    };
+
+    document.getElementById("addRuleBtn").onclick = () => {
+      const text = document.getElementById("newRuleInput").value.trim();
+      if (!text) return;
+      state.rules.push({ text, checked: false });
+      document.getElementById("newRuleInput").value = "";
+      saveState();
+    };
+
+    document.getElementById("exportBtn").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = "alpha-journal-backup.json"; a.click();
+    };
+    document.getElementById("importInput").onchange = e => {
+      const r = new FileReader();
+      r.onload = () => { try { state = JSON.parse(r.result); saveState(); } catch { alert("Invalid file"); } };
+      if (e.target.files[0]) r.readAsText(e.target.files[0]);
+    };
+
+    document.getElementById("filterSym").oninput = document.getElementById("filterOut").onchange = render;
+
+    function openDetail(id) {
       const t = state.trades.find(x => x.id === id);
       if (!t) return;
-      document.getElementById("detailContent").innerHTML = `
-        <div class="panel-header">
-          <h3>${t.symbol} — ${t.side} (${t.date})</h3>
-          <button class="btn-ghost" onclick="document.getElementById('detailModal').classList.remove('open')">✕</button>
-        </div>
-        <p style="color:var(--muted); font-size:0.88rem;">
-          <strong>Session:</strong> ${t.session} | <strong>Setup:</strong> ${t.setup} |
-          <strong>Result:</strong> <span style="color:${t.actualR >= 0 ? 'var(--win)' : 'var(--loss)'}">${t.actualR > 0 ? '+' : ''}${t.actualR}R ($${t.pnl})</span>
-        </p>
-        <p style="font-size:0.86rem;"><strong>Entry:</strong> ${t.entry || '-'} | <strong>SL:</strong> ${t.sl || '-'} | <strong>TP:</strong> ${t.tp || '-'} | <strong>Planned:</strong> ${t.plannedRR}</p>
-        <div style="background:#0b111e; padding:12px; border-radius:8px; border:1px solid var(--border); margin:10px 0; font-size:0.88rem;">
-          ${t.notes || "No notes added."}
-        </div>
-        ${t.chart ? `<p><a href="${t.chart}" target="_blank" style="color:#60a5fa;">🔗 Open Chart Screenshot</a></p><img src="${t.chart}" style="width:100%; border-radius:8px; border:1px solid var(--border);" onerror="this.style.display='none'"/>` : ""}
-      `;
-      document.getElementById("detailModal").classList.add("open");
-    }
-
-    function renderKPIs() {
-      const trades = state.trades;
-      const total = trades.length;
-      let wins = 0, losses = 0, be = 0, netR = 0, netPnl = 0, grossWin = 0, grossLoss = 0, planYes = 0, xp = 0;
-
-      trades.forEach(t => {
-        netR += t.actualR;
-        netPnl += t.pnl;
-        if (t.actualR > 0) { wins++; grossWin += t.pnl; }
-        else if (t.actualR < 0) { losses++; grossLoss += Math.abs(t.pnl); }
-        else { be++; }
-
-        xp += 10;
-        if (t.plan === "yes") { planYes++; xp += 15; }
-        else { xp -= 20; }
-        if (t.chart) xp += 10;
-      });
-
-      const winRate = total ? ((wins / total) * 100).toFixed(1) : 0;
-      const avgR = total ? (netR / total).toFixed(2) : "0.00";
-      const pf = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : (grossWin > 0 ? "∞" : "0.00");
-      const discRate = total ? Math.round((planYes / total) * 100) : 0;
-
-      const pnlEl = document.getElementById("kpiPnl");
-      pnlEl.textContent = `${netPnl >= 0 ? "+" : ""}$${netPnl.toFixed(2)}`;
-      pnlEl.style.color = netPnl >= 0 ? "var(--win)" : "var(--loss)";
-
-      const rEl = document.getElementById("kpiNetR");
-      rEl.textContent = `${netR >= 0 ? "+" : ""}${netR.toFixed(2)}R`;
-      rEl.style.color = netR >= 0 ? "var(--win)" : "var(--loss)";
-
-      document.getElementById("kpiTradesCount").textContent = `${total} total trades`;
-      document.
+      document.getElementById("detailBox").innerHTML = `
+        <div class="panel-header"><strong>${t.symbol} — ${t.side} (${t.date})</strong><button class="btn-ghost" onclick="document.getElementById('detailModal').classList.remove('open')">✕</button></div>
+        <p style="color:var(--muted);font-size:0.85rem">Session: ${t.session} | Setup
